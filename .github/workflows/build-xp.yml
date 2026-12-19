@@ -16,7 +16,7 @@ jobs:
           mkdir -p app/src/main/assets/icons
           sudo apt-get update && sudo apt-get install -y imagemagick
 
-          curl -L -s "https://githubusercontent.com" -o app/src/main/assets/wallpaper.jpg
+          curl -L -s "https://raw.githubusercontent.com" -o app/src/main/assets/wallpaper.jpg
 
           BASE_ICO="https://githubusercontent.com"
           curl -L -s "$BASE_ICO/ICON16_1.ico" -o mycomputer.ico && convert mycomputer.ico[0] app/src/main/assets/icons/mycomputer.png
