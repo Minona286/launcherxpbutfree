@@ -1,0 +1,52 @@
+name: Build Launcher XP APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Original Windows XP Assets
+        run: |
+          mkdir -p app/src/main/assets/icons
+          sudo apt-get update && sudo apt-get install -y imagemagick
+
+          curl -L -s "https://githubusercontent.com" -o app/src/main/assets/wallpaper.jpg
+
+          BASE_ICO="https://githubusercontent.com"
+          curl -L -s "$BASE_ICO/ICON16_1.ico" -o mycomputer.ico && convert mycomputer.ico[0] app/src/main/assets/icons/mycomputer.png
+          curl -L -s "$BASE_ICO/ICON235_1.ico" -o mydocs.ico && convert mydocs.ico[0] app/src/main/assets/icons/mydocs.png
+          curl -L -s "$BASE_ICO/ICON127_1.ico" -o mypics.ico && convert mypics.ico[0] app/src/main/assets/icons/mypics.png
+          curl -L -s "$BASE_ICO/ICON128_1.ico" -o mymusic.ico && convert mymusic.ico[0] app/src/main/assets/icons/mymusic.png
+          curl -L -s "$BASE_ICO/ICON32_1.ico" -o bin.ico && convert bin.ico[0] app/src/main/assets/icons/bin.png
+          curl -L -s "$BASE_ICO/ICON22_1.ico" -o control.ico && convert control.ico[0] app/src/main/assets/icons/control.png
+          curl -L -s "$BASE_ICO/ICON23_1.ico" -o search.ico && convert search.ico[0] app/src/main/assets/icons/search.png
+          curl -L -s "$BASE_ICO/ICON25_1.ico" -o run.ico && convert run.ico[0] app/src/main/assets/icons/run.png
+          curl -L -s "$BASE_ICO/ICON24_1.ico" -o help.ico && convert help.ico[0] app/src/main/assets/icons/help.png
+          curl -L -s "$BASE_ICO/ICON28_1.ico" -o shutdown.ico && convert shutdown.ico[0] app/src/main/assets/icons/shutdown.png
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LauncherXP-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
